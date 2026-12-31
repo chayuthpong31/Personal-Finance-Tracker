@@ -1,6 +1,7 @@
 import datetime
 import os 
 import pandas as pd
+import csv
 
 class CSV:
 
@@ -18,5 +19,17 @@ class CSV:
             df.to_csv(cls.CSV_PATH, index=False)
 
     # Add data in csv file
+    @classmethod
+    def add_entry(cls, date, amount, category, description):
+        new_entry = {
+            "date": date,
+            "amount": amount,
+            "category": category,
+            "description": description
+        }
 
-CSV.init_csv()
+        with open(cls.CSV_PATH, "a", newline="") as csvfile:
+            writer = csv.DictWriter(csvfile, fieldnames=cls.columns)
+            writer.writerow(new_entry)
+
+        print("Entry added successfully")
