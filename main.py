@@ -20,7 +20,7 @@ class CSV:
 
     # Add data in csv file
     @classmethod
-    def add_entry(cls, date, amount, category, description):
+    def add_entry(cls, date:datetime, amount:float, category:str, description:str):
         new_entry = {
             "date": date,
             "amount": amount,

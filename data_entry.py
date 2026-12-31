@@ -1,0 +1,27 @@
+import datetime
+
+def get_date(prompt:str, allow_default=False):
+    DATE_FORMAT = '%d-%m-%Y'
+
+    date_str = input(prompt)
+
+    # if date is empty fill today in date column
+    if allow_default and not date_str:
+        return datetime.today().strftime(DATE_FORMAT)
+
+    # Validation date format
+    try:
+        valid_date = datetime.strptime(date_str, DATE_FORMAT)
+        return valid_date.strftime(DATE_FORMAT)
+    except ValueError:
+        print("Invalid date format. Please enter the date in dd-mm-yyyy format")
+        return get_date(prompt, allow_default)
+
+def get_amount(prompt):
+    pass
+
+def get_category():
+    pass
+
+def get_description():
+    pass
