@@ -43,4 +43,6 @@ def get_category():
         return get_category()
 
 def get_description():
-    pass
+    description = input("Enter a description (Optional): ").strip()
+
+    return description

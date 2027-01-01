@@ -1,7 +1,7 @@
 import pytest
 import datetime
 
-from data_entry import get_date, get_amount, get_category
+from data_entry import get_date, get_amount, get_category, get_description
 
 @pytest.fixture
 def fake_input(monkeypatch):
@@ -76,3 +76,15 @@ def test_get_category_invalid_retry(fake_input, capsys, bad):
     fake_input(bad, "E")
     assert get_category() == "E"
     assert "Invalid category" in capsys.readouterr().out
+
+# get_description
+@pytest.mark.parametrize("text", [
+    "Lunch",
+    "อาหารกลางวัน",
+    " Dinner",
+    " Birthday Present ",
+    "Coffee, 2 cups "
+])
+def test_get_description(fake_input, text):
+    fake_input(text)
+    assert get_description() == text.strip()
