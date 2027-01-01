@@ -30,7 +30,16 @@ def get_amount():
         return get_amount()
 
 def get_category():
-    pass
+
+    category = input("Enter category ('I' for Income) or ('E' for Expense): ").upper()
+
+    CATEGORIES = ['I', 'E']
+    # Valid category
+    if category in CATEGORIES:
+        return category
+    else:
+        print("Invalid category. Please Enter ('I' for Income) or ('E' for Expense)")
+        return get_category()
 
 def get_description():
     pass
