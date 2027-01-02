@@ -55,3 +55,54 @@ def test_add(monkeypatch):
     main.add()
 
     assert saved == [("01-01-2027",129.75, "E", "2 pieces of pizza")]
+
+# get transaction
+@pytest.fixture
+def sample_csv(temp_csv):
+    # Create temporary file with data inside
+    temp_csv.write_text(
+        "date,amount,category,description\n"
+        "10-12-2026,300.0,E,Groceries\n"
+        "05-12-2026,1000.0,I,Salary\n"
+        "01-01-2027,200.0,E,Party\n"
+        "04-12-2026,999.0,E,Before range\n"
+        "02-01-2027,999.0,I,After range\n"
+    )
+
+    return temp_csv
+
+def test_get_transaction_filtered_by_date(sample_csv, capsys):
+    CSV.get_transaction("05-12-2026", "01-01-2027")
+
+    output = capsys.readouterr().out
+    assert "Salary" in output
+    assert "Groceries" in output
+    assert "Party" in output
+    assert "Before range" not in output
+    assert "After range" not in output
+
+def test_get_transaction_sorted_by_date(sample_csv, capsys):
+    CSV.get_transaction("05-12-2026", "01-01-2027")
+
+    output = capsys.readouterr().out
+    assert output.index("Salary") < output.index("Groceries") < output.index("Party")
+
+def test_get_transaction_summary(sample_csv, capsys):
+    CSV.get_transaction("05-12-2026", "01-01-2027")
+
+    output = capsys.readouterr().out
+    assert "Total Income: $1000.00" in output
+    assert "Total Expense: $500.00" in output
+    assert "Net Saving: $500.00" in output
+
+def test_get_transaction_no_data(sample_csv, capsys):
+    CSV.get_transaction("01-06-2026", "06-06-2026")
+
+    output = capsys.readouterr().out
+
+    assert "No transactions found in this date range" in output
+    assert "Net Saving: $0.00" in output
+
+def test_get_transaction_invalid_date(sample_csv):
+    with pytest.raises(ValueError):
+        CSV.get_transaction("2026-12-05", "01-01-2027")
