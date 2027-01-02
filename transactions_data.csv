@@ -1,2 +1,21 @@
 date,amount,category,description
-31-12-2026,100,I,New Year present from mom
+01-12-2026,35000.0,I,Salary
+02-12-2026,8500.0,E,Rent
+03-12-2026,65.0,E,Coffee
+05-12-2026,850.0,E,Groceries
+06-12-2026,120.0,E,Taxi
+08-12-2026,599.0,E,Internet bill
+09-12-2026,4500.0,I,Freelance project
+11-12-2026,250.0,E,Lunch with friends
+12-12-2026,1350.0,E,Electricity bill
+14-12-2026,44.0,E,BTS fare
+15-12-2026,1200.0,I,Sold used keyboard
+17-12-2026,990.0,E,Online course
+19-12-2026,420.0,E,Movie tickets
+21-12-2026,780.5,E,Pharmacy
+23-12-2026,2500.0,E,New year gifts
+25-12-2026,1800.0,E,Dinner party
+28-12-2026,10000.0,I,Year-end bonus
+30-12-2026,935.75,E,Groceries
+31-12-2026,1500.0,E,Countdown party
+01-01-2027,2000.0,I,New year money
