@@ -3,6 +3,8 @@ import os
 import pandas as pd
 import csv
 
+from data_entry import get_date, get_amount, get_category, get_description
+
 class CSV:
 
     CSV_FILE_NAME = "transactions_data.csv"
@@ -33,3 +35,16 @@ class CSV:
             writer.writerow(new_entry)
 
         print("Entry added successfully")
+
+# Get input from user and add into csv file
+def add():
+    date = get_date(
+        "Enter the date of transaction (dd-mm-yyyy) or enter for today's date: ", 
+        allow_default=True
+        )
+    amount = get_amount()
+    category = get_category()
+    description = get_description()
+
+    CSV.add_entry(date, amount, category, description)
+

@@ -1,0 +1,57 @@
+import pytest
+import pandas as pd
+
+import main
+from main import CSV
+
+# Switch CSV.CSV_PATH to temporary path and return the temporaray path
+@pytest.fixture
+def temp_csv(tmp_path, monkeypatch):
+    """temporary file"""
+    path = tmp_path / "test.csv"
+    monkeypatch.setattr(CSV, "CSV_PATH", str(path)) 
+    return path
+
+# init_csv
+def test_init_csv_create_file(temp_csv):
+
+    CSV.init_csv()
+
+    df = pd.read_csv(temp_csv)
+    assert list(df.columns) == CSV.columns # Check columns
+    assert df.empty # No data
+
+def test_init_csv_keeps_existing_data(temp_csv):
+    content = "date,amount,category,description\n01-01-2027,50000,I,Salary"
+    temp_csv.write_text(content)
+
+    CSV.init_csv()
+
+    assert temp_csv.read_text() == content
+
+# add_entry
+def test_add_entry(temp_csv, capsys):
+    CSV.init_csv()
+    CSV.add_entry("01-01-2027", 50000, "I", "Salary")
+    CSV.add_entry("02-01-2027", 100, "E", "Milk Tea, 2 cups")
+    
+    df = pd.read_csv(temp_csv)
+    assert df.to_dict("records") == [
+        {"date": "01-01-2027", "amount": 50000, "category":"I", "description":"Salary"},
+        {"date": "02-01-2027", "amount": 100, "category":"E", "description":"Milk Tea, 2 cups"}
+    ]
+
+    assert "Entry added successfully" in capsys.readouterr().out
+
+# add
+def test_add(monkeypatch):
+    saved = []
+    monkeypatch.setattr(main, "get_date", lambda prompt, allow_default=False: "01-01-2027")
+    monkeypatch.setattr(main, "get_amount", lambda: 129.75)
+    monkeypatch.setattr(main, "get_category", lambda: "E")
+    monkeypatch.setattr(main, "get_description", lambda: "2 pieces of pizza")
+    monkeypatch.setattr(CSV, "add_entry", lambda *args: saved.append(args))
+
+    main.add()
+
+    assert saved == [("01-01-2027",129.75, "E", "2 pieces of pizza")]
