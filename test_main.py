@@ -106,3 +106,38 @@ def test_get_transaction_no_data(sample_csv, capsys):
 def test_get_transaction_invalid_date(sample_csv):
     with pytest.raises(ValueError):
         CSV.get_transaction("2026-12-05", "01-01-2027")
+
+# main
+@pytest.fixture
+def menu(monkeypatch):
+    """Fake select and record menu"""
+    calls = []
+
+    def run(*answer):
+        values = iter(answer)
+        monkeypatch.setattr("builtins.input", lambda prompt: next(values))
+        main.main()
+        return calls
+
+    monkeypatch.setattr(main, "add", lambda: calls.append("add"))
+    monkeypatch.setattr(
+        CSV, "get_transaction",
+        lambda start, end: calls.append(("view", start, end))  
+        )
+    return run
+
+def test_main_exit(menu, capsys):
+    assert menu("3") == []
+    assert "Exit..." in capsys.readouterr().out
+
+def test_main_add(menu):
+    assert menu("1","3") == ["add"]
+
+def test_main_view(menu):
+    calls = menu("2", "31-12-2026", "01-01-2027", "3")
+    assert calls == [("view", "31-12-2026", "01-01-2027")]
+
+@pytest.mark.parametrize("bad", ["", "0", "4", "abc"])
+def test_main_invalid_input(menu, capsys, bad):
+    assert menu(bad, "3") == []
+    assert "Invalid choice." in capsys.readouterr().out
