@@ -2,6 +2,7 @@ from datetime import datetime
 import os 
 import pandas as pd
 import csv
+import matplotlib.pyplot as plt
 
 from data_entry import get_date, get_amount, get_category, get_description
 
@@ -56,17 +57,19 @@ class CSV:
                 formatters={"date": lambda d: d.strftime(date_format)}
                 ))
 
-        print("========================================= Summary View =========================================================")
+            print("========================================= Summary View =========================================================")
 
-        total_income = filtered_df["amount"].loc[filtered_df["category"] == "I"].sum()
-        total_expense = filtered_df["amount"].loc[filtered_df["category"] == "E"].sum()
-        net_saving = total_income - total_expense
+            total_income = filtered_df["amount"].loc[filtered_df["category"] == "I"].sum()
+            total_expense = filtered_df["amount"].loc[filtered_df["category"] == "E"].sum()
+            net_saving = total_income - total_expense
 
-        print(f"Total Income: ${total_income:.2f}")
-        print(f"Total Expense: ${total_expense:.2f}")
-        print(f"Net Saving: ${net_saving:.2f}")
+            print(f"Total Income: ${total_income:.2f}")
+            print(f"Total Expense: ${total_expense:.2f}")
+            print(f"Net Saving: ${net_saving:.2f}")
 
-        print("=================================================================================================================")
+            print("=================================================================================================================")
+
+            return filtered_df
 
 # Get input from user and add into csv file
 def add():
@@ -80,6 +83,25 @@ def add():
 
     CSV.add_entry(date, amount, category, description)
 
+# Plot transaction into graph
+def plot_transaction(df):
+    daily = (
+        df.pivot_table(index="date", columns="category", values="amount", aggfunc="sum")
+        .reindex(columns=["I","E"])
+        .asfreq("D")
+        .fillna(0)
+        )
+
+    plt.figure(figsize=(10,5))
+    plt.plot(daily.index, daily["I"], label="income", color="g")
+    plt.plot(daily.index, daily["E"], label="expense", color="r")
+    plt.xlabel("Date")
+    plt.ylabel("Amount")
+    plt.title("Income and Expense Over Time")    
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
 def main():
     while True:
         print("\n1. Add a new transaction")
@@ -92,7 +114,11 @@ def main():
         elif choice == "2":
             start_date = get_date("Enter the start date (dd-mm-yyyy): ")
             end_date = get_date("Enter the end date (dd-mm-yyyy) or enter for today's date: ", allow_default=True)
-            CSV.get_transaction(start_date, end_date)
+            df = CSV.get_transaction(start_date, end_date)
+
+            if input("Do you want to see a plot? (y/n) ").lower() == 'y':
+                plot_transaction(df)
+            
         elif choice == "3":
             print("Exit...")
             break

@@ -1,5 +1,6 @@
 import pytest
 import pandas as pd
+import matplotlib.pyplot as plt
 
 import main
 from main import CSV
@@ -101,7 +102,6 @@ def test_get_transaction_no_data(sample_csv, capsys):
     output = capsys.readouterr().out
 
     assert "No transactions found in this date range" in output
-    assert "Net Saving: $0.00" in output
 
 def test_get_transaction_invalid_date(sample_csv):
     with pytest.raises(ValueError):
@@ -141,3 +141,58 @@ def test_main_view(menu):
 def test_main_invalid_input(menu, capsys, bad):
     assert menu(bad, "3") == []
     assert "Invalid choice." in capsys.readouterr().out
+
+# plot_transaction
+@pytest.fixture
+def no_show(monkeypatch):
+    # Not open graph window
+    plt.switch_backend("Agg")
+    shown = []
+    monkeypatch.setattr(plt, "show", lambda: shown.append(True))
+    yield shown
+    plt.close("all")
+
+def make_df(rows):
+    df = pd.DataFrame(rows, columns=["date", "amount", "category", "description"])
+    df["date"] = pd.to_datetime(df["date"], format='%d-%m-%y')
+    return df
+
+def line_values():
+    # Get y values from each line in graph
+    return {line.get_label(): list(line.get_ydata()) for line in plt.gca().get_lines()}
+
+def test_plot_daily_totals(no_show):
+    df = make_df([
+        ("01-01-2027", 1000.0, "I", "Salary"),
+        ("01-01-2027", 100.0, "E", "Food"),
+        ("01-01-2027", 50.0, "E", "Taxi"),      # in the same day need
+        ("03-01-2027", 200.0, "E", "Book"),     
+    ])
+
+    main.plot_transaction(df)
+
+    assert line_values() == {
+        "income": [1000.0, 0.00, 0.00],
+        "expense": [150.00, 0.00, 200.00],
+    }
+
+    assert no_show == [True]
+
+def test_plot_only_expense(no_show):
+    df = make_df([
+        ("01-01-2027", 100.0, "E", "Food")
+    ])
+
+    main.plot_transaction(df)
+
+    assert line_values() == {"income": [0.00], "expense": [100.00]}
+
+    assert no_show == [True]
+
+def test_plot_does_not_change_df(no_show):
+    df = make_df([("01-01-2027", 100.0, "E", "Food")])
+    origin = df.copy()
+
+    main.plot_transaction(df)
+
+    pd.testing.assert_frame_equal(df, origin)
